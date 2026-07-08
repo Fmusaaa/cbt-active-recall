@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Active Recall — CBT Anatomi & Fisiologi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;450;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0e1419;
+            --surface: #161f28;
+            --surface2: #1c2833;
+            --surface3: #22303c;
+            --border: #26333f;
+            --border2: #33475a;
+            --text: #e9eff3;
+            --muted: #8a99a8;
+            --faint: #5d6d7b;
+            --primary: #35c4b8;
+            --primary-dim: #1f7a73;
+            --correct: #4ade80;
+            --correct-bg: #12281c;
+            --correct-border: #2f6b45;
+            --wrong: #f77;
+            --wrong-bg: #2a1618;
+            --wrong-border: #6b3236;
+            --amber: #f0b429;
+            --r: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent
+        }
+
+        html,
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', system-ui, sans-serif
+        }
+
+        body {
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 16px 48px
+        }
+
+        .wrap {
+            width: 100%;
+            max-width: 640px
+        }
+
+        /* header */
+        header {
+            padding: 26px 2px 18px;
+            position: sticky;
+            top: 0;
+            background: linear-gradient(180deg, var(--bg) 70%, transparent);
+            z-index: 5
+        }
+
+        .eyebrow {
+            font-family: 'Space Grotesk';
+            font-size: 11px;
+            letter-spacing: .28em;
+            text-transform: uppercase;
+            color: var(--primary);
+            font-weight: 600
+        }
+
+        h1 {
+            font-family: 'Space Grotesk';
+            font-size: 23px;
+            font-weight: 600;
+            margin-top: 6px;
+            letter-spacing: -.01em
+        }
+
+        h1 span {
+            color: var(--muted);
+            font-weight: 400
+        }
+
+        /* progress */
+        .bar {
+            height: 5px;
+            background: var(--surface2);
+            border-radius: 99px;
+            overflow: hidden;
+            margin-top: 16px
+        }
+
+        .bar>i {
+            display: block;
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, var(--primary-dim), var(--primary));
+            border-radius: 99px;
+            transition: width .35s cubic-bezier(.4, 0, .2, 1)
+        }
+
+        .meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            font-size: 12.5px;
+            color: var(--muted)
+        }
+
+        .meta b {
+            font-family: 'Space Grotesk';
+            color: var(--text);
+            font-weight: 600
+        }
+
+        .streak {
+            color: var(--amber);
+            font-family: 'Space Grotesk';
+            font-weight: 600
+        }
+
+        /* cards */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            padding: 22px 20px;
+            margin-top: 18px
+        }
+
+        .tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: .04em;
+            color: var(--primary);
+            background: rgba(53, 196, 184, .09);
+            border: 1px solid rgba(53, 196, 184, .22);
+            padding: 4px 10px;
+            border-radius: 99px;
+            margin-bottom: 14px
+        }
+
+        .qnum {
+            font-family: 'Space Grotesk';
+            color: var(--faint);
+            font-size: 12px;
+            font-weight: 500;
+            float: right;
+            margin-top: 3px
+        }
+
+        .qtext {
+            font-size: 17px;
+            line-height: 1.5;
+            font-weight: 500;
+            letter-spacing: -.005em
+        }
+
+        /* options */
+        .opts {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px
+        }
+
+        .opt {
+            display: flex;
+            gap: 13px;
+            align-items: flex-start;
+            text-align: left;
+            width: 100%;
+            background: var(--surface2);
+            border: 1.5px solid var(--border);
+            color: var(--text);
+            border-radius: 12px;
+            padding: 14px 15px;
+            font: inherit;
+            font-size: 15px;
+            line-height: 1.4;
+            cursor: pointer;
+            transition: border-color .15s, background .15s, transform .06s
+        }
+
+        .opt:hover:not(:disabled) {
+            border-color: var(--border2);
+            background: var(--surface3)
+        }
+
+        .opt:active:not(:disabled) {
+            transform: scale(.99)
+        }
+
+        .opt:disabled {
+            cursor: default
+        }
+
+        .opt .k {
+            flex: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            background: var(--surface3);
+            border: 1px solid var(--border2);
+            display: grid;
+            place-items: center;
+            font-family: 'Space Grotesk';
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: -1px;
+            transition: .15s
+        }
+
+        .opt.correct {
+            border-color: var(--correct-border);
+            background: var(--correct-bg)
+        }
+
+        .opt.correct .k {
+            background: var(--correct);
+            color: #08120b;
+            border-color: var(--correct)
+        }
+
+        .opt.correct .txt {
+            color: #c6f5d5
+        }
+
+        .opt.wrong {
+            border-color: var(--wrong-border);
+            background: var(--wrong-bg)
+        }
+
+        .opt.wrong .k {
+            background: var(--wrong);
+            color: #1a0708;
+            border-color: var(--wrong)
+        }
+
+        .opt.wrong .txt {
+            color: #f6c9cc
+        }
+
+        .opt .mark {
+            margin-left: auto;
+            font-size: 16px;
+            flex: none;
+            align-self: center
+        }
+
+        /* footer / actions */
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px
+        }
+
+        .btn {
+            flex: 1;
+            font-family: 'Space Grotesk';
+            font-weight: 600;
+            font-size: 15px;
+            border: none;
+            border-radius: 12px;
+            padding: 15px;
+            cursor: pointer;
+            transition: .15s;
+            letter-spacing: .01em
+        }
+
+        .btn:active {
+            transform: scale(.985)
+        }
+
+        .btn.primary {
+            background: var(--primary);
+            color: #062421
+        }
+
+        .btn.primary:hover {
+            background: #41d3c6
+        }
+
+        .btn.ghost {
+            background: var(--surface2);
+            color: var(--text);
+            border: 1px solid var(--border)
+        }
+
+        .btn.ghost:hover {
+            border-color: var(--border2);
+            background: var(--surface3)
+        }
+
+        .hint {
+            text-align: center;
+            color: var(--faint);
+            font-size: 11.5px;
+            margin-top: 12px
+        }
+
+        .hint kbd {
+            font-family: 'Space Grotesk';
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            padding: 1px 6px;
+            font-size: 11px;
+            color: var(--muted)
+        }
+
+        /* setup screen */
+        .lead {
+            color: var(--muted);
+            font-size: 14.5px;
+            line-height: 1.55;
+            margin-top: 6px
+        }
+
+        .sub {
+            font-family: 'Space Grotesk';
+            font-size: 12px;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            color: var(--faint);
+            font-weight: 600;
+            margin: 24px 2px 12px
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px
+        }
+
+        .chip {
+            font-size: 13px;
+            background: var(--surface2);
+            border: 1.5px solid var(--border);
+            color: var(--muted);
+            padding: 9px 13px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: .15s;
+            font-weight: 450
+        }
+
+        .chip:hover {
+            border-color: var(--border2);
+            color: var(--text)
+        }
+
+        .chip.on {
+            background: rgba(53, 196, 184, .12);
+            border-color: var(--primary);
+            color: var(--primary);
+            font-weight: 600
+        }
+
+        .chip .n {
+            font-family: 'Space Grotesk';
+            font-size: 11px;
+            opacity: .7;
+            margin-left: 5px
+        }
+
+        .toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-top: 10px;
+            cursor: pointer
+        }
+
+        .toggle span {
+            font-size: 14.5px
+        }
+
+        .toggle small {
+            display: block;
+            color: var(--faint);
+            font-size: 12px;
+            margin-top: 2px;
+            font-weight: 400
+        }
+
+        .sw {
+            width: 44px;
+            height: 26px;
+            border-radius: 99px;
+            background: var(--surface3);
+            border: 1px solid var(--border2);
+            position: relative;
+            flex: none;
+            transition: .2s
+        }
+
+        .sw::after {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--muted);
+            transition: .2s
+        }
+
+        .toggle.on .sw {
+            background: var(--primary-dim);
+            border-color: var(--primary)
+        }
+
+        .toggle.on .sw::after {
+            left: 20px;
+            background: var(--primary)
+        }
+
+        /* summary */
+        .score-ring {
+            text-align: center;
+            padding: 12px 0 6px
+        }
+
+        .big {
+            font-family: 'Space Grotesk';
+            font-size: 56px;
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: -.02em
+        }
+
+        .big small {
+            font-size: 24px;
+            color: var(--muted);
+            font-weight: 500
+        }
+
+        .verdict {
+            font-size: 15px;
+            color: var(--muted);
+            margin-top: 8px
+        }
+
+        .statgrid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px
+        }
+
+        .stat {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 10px;
+            text-align: center
+        }
+
+        .stat b {
+            font-family: 'Space Grotesk';
+            font-size: 22px;
+            display: block
+        }
+
+        .stat b.g {
+            color: var(--correct)
+        }
+
+        .stat b.r {
+            color: var(--wrong)
+        }
+
+        .stat span {
+            font-size: 11.5px;
+            color: var(--muted);
+            letter-spacing: .02em
+        }
+
+        .review {
+            margin-top: 8px
+        }
+
+        .rev-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--wrong);
+            border-radius: 10px;
+            padding: 14px 15px;
+            margin-top: 10px
+        }
+
+        .rev-item .rq {
+            font-size: 14.5px;
+            line-height: 1.45;
+            font-weight: 500
+        }
+
+        .rev-item .ra {
+            font-size: 13px;
+            margin-top: 8px;
+            color: var(--correct);
+            display: flex;
+            gap: 7px
+        }
+
+        .rev-item .ra .kk {
+            font-family: 'Space Grotesk';
+            font-weight: 600;
+            flex: none
+        }
+
+        .rev-item .rp {
+            font-size: 12.5px;
+            margin-top: 4px;
+            color: var(--wrong);
+            display: flex;
+            gap: 7px
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 24px;
+            font-size: 14px
+        }
+
+        .hide {
+            display: none !important
+        }
+
+        @media(max-width:400px) {
+            .qtext {
+                font-size: 16px
+            }
+
+            .big {
+                font-size: 48px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <header>
+            <div class="eyebrow">Active Recall</div>
+            <h1 id="htitle">CBT Anatomi <span>& Fisiologi</span></h1>
+            <div id="progwrap" class="hide">
+                <div class="bar"><i id="progbar"></i></div>
+                <div class="meta">
+                    <span>Soal <b id="mNum">1</b> / <b id="mTot">10</b></span>
+                    <span>Benar <b id="mScore">0</b> · <span class="streak" id="mStreak">🔥 0</span></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- SETUP -->
+        <section id="setup">
+            <p class="lead">Pilih topik, jawab tanpa ngintip, baru cek kunci. 200 soal siap dilibas — mode <b
+                    style="color:var(--text)">active recall</b> biar nempel di otak.</p>
+            <div class="sub">Pilih topik</div>
+            <div class="chips" id="chips"></div>
+            <div class="sub">Opsi</div>
+            <div class="toggle on" id="tgShuffle">
+                <div><span>Acak urutan soal</span><small>Biar nggak apal posisi, murni ingatan</small></div>
+                <div class="sw"></div>
+            </div>
+            <div class="actions" style="margin-top:22px">
+                <button class="btn primary" id="startBtn">Mulai kuis →</button>
+            </div>
+        </section>
+
+        <!-- QUIZ -->
+        <section id="quiz" class="hide">
+            <div class="card">
+                <span class="qnum" id="qNum"></span>
+                <span class="tag" id="qTag"></span>
+                <div class="qtext" id="qText"></div>
+                <div class="opts" id="opts"></div>
+            </div>
+            <div class="actions">
+                <button class="btn ghost hide" id="quitBtn">Selesai</button>
+                <button class="btn primary hide" id="nextBtn">Lanjut →</button>
+            </div>
+            <div class="hint" id="hint"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> pilih · <kbd>Enter</kbd> lanjut</div>
+        </section>
+
+        <!-- SUMMARY -->
+        <section id="summary" class="hide">
+            <div class="card">
+                <div class="score-ring">
+                    <div class="big"><span id="sPct">0</span><small>%</small></div>
+                    <div class="verdict" id="sVerdict"></div>
+                </div>
+                <div class="statgrid">
+                    <div class="stat"><b id="sTot">0</b><span>Total</span></div>
+                    <div class="stat"><b class="g" id="sRight">0</b><span>Benar</span></div>
+                    <div class="stat"><b class="r" id="sWrong">0</b><span>Salah</span></div>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="btn ghost" id="retryWrongBtn">Ulangi yang salah</button>
+                <button class="btn primary" id="againBtn">Ulangi semua</button>
+            </div>
+            <div class="actions" style="margin-top:10px">
+                <button class="btn ghost" id="homeBtn">Ganti topik</button>
+            </div>
+            <div class="sub" id="revHead">Bahas yang salah</div>
+            <div class="review" id="review"></div>
+        </section>
+    </div>
+
+    <script>
+        /* ---------- DATA ---------- */
+        const CATS = [
+            "Dinding Abdomen", "Organ & Vaskularisasi Abdomen", "Anatomi Pencernaan", "Anatomi Urinaria",
+            "Anatomi Reproduksi Pria", "Anatomi Reproduksi Wanita", "Fisiologi Pencernaan", "Metabolisme Bilirubin",
+            "Biokimia Pencernaan", "Hormon Reproduksi ♀ & Laktasi", "Hormon Reproduksi ♂", "Fisiologi Ginjal",
+            "Keseimbangan Asam-Basa", "Histologi Saluran Cerna", "Embriologi", "IKM · Teori Blum",
+            "IKM · Promosi Kesehatan", "IKM · Taksonomi Bloom"
+        ];
+        // q = question, o = [A,B,C], a = correct index, c = category index
+        const Q = [
+            { q: "Lapisan paling superfisial dari dinding abdomen adalah:", o: ["Fascia Camper", "Kulit", "Fascia Scarpa"], a: 1, c: 0 },
+            { q: "Lapisan superficial fascia pada dinding abdomen yang terdiri dari jaringan lemak longgar disebut:", o: ["Camper's fascia", "Scarpa's fascia", "Fascia transversalis"], a: 0, c: 0 },
+            { q: "Lapisan fascia yang bersifat lebih fibrosa dan membatasi penyebaran urin pada trauma uretra adalah:", o: ["Fascia transversalis", "Camper's fascia", "Scarpa's fascia"], a: 2, c: 0 },
+            { q: "Susunan otot dinding anterolateral abdomen dari luar ke dalam yang benar adalah:", o: ["Transversus → Obliquus internus → Obliquus externus", "Obliquus externus → Obliquus internus → Transversus abdominis", "Rectus abdominis → Transversus abdominis → Obliquus internus"], a: 1, c: 0 },
+            { q: "Otot dinding abdomen dengan serabut yang berjalan inferomedial seperti arah tangan masuk ke saku adalah:", o: ["Obliquus externus abdominis", "Transversus abdominis", "Obliquus internus abdominis"], a: 0, c: 0 },
+            { q: "Otot dinding abdomen yang berfungsi menarik pusar ke arah tulang belakang dan mengontrol tekanan intraabdominal adalah:", o: ["Obliquus internus abdominis", "Obliquus externus abdominis", "Transversus abdominis"], a: 2, c: 0 },
+            { q: "Otot vertikal yang membentuk \"six pack\" dan dikelilingi oleh rectus sheath adalah:", o: ["Obliquus internus abdominis", "Transversus abdominis", "Rectus abdominis"], a: 2, c: 0 },
+            { q: "Struktur fibrosa di garis tengah perut yang terbentuk dari penyatuan aponeurosis otot lateral disebut:", o: ["Fascia transversalis", "Linea alba", "Ligamentum inguinale"], a: 1, c: 0 },
+            { q: "Lapisan tipis yang terletak di dalam otot transversus abdominis dan membentuk bagian dari kanalis inguinalis adalah:", o: ["Peritoneum parietal", "Fascia transversalis", "Scarpa's fascia"], a: 1, c: 0 },
+            { q: "Lapisan paling dalam dari dinding abdomen yang sangat sensitif terhadap nyeri dan tekanan adalah:", o: ["Fascia transversalis", "Peritoneum parietal", "Camper's fascia"], a: 1, c: 0 },
+            { q: "Organ manakah yang terletak di kuadran kanan atas (RUQ) dan sebagian menutupi kandung empedu?", o: ["Hati (hepar)", "Limpa (lien)", "Pankreas"], a: 0, c: 1 },
+            { q: "Lokasi proyeksi kandung empedu secara klinis berada di:", o: ["Iga ke-7 kanan pada garis midaksilaris", "Kartilago kosta ke-9 kanan di garis midklavikula", "Di bawah umbilikus"], a: 1, c: 1 },
+            { q: "Organ apakah yang terletak retroperitoneal dan melintang di belakang lambung?", o: ["Hati", "Pankreas", "Limpa"], a: 1, c: 1 },
+            { q: "Organ yang tersembunyi di bawah iga ke-9 sampai ke-11 pada linea axillaris media adalah:", o: ["Hati", "Limpa", "Pankreas"], a: 1, c: 1 },
+            { q: "Titik McBurney terletak di:", o: ["Di atas umbilikus, di garis tengah", "Sepertiga lateral antara SIAS dan umbilikus", "Regio epigastrium kiri"], a: 1, c: 1 },
+            { q: "Nyeri tekan pada titik McBurney menandakan:", o: ["Kolesistitis akut", "Apendisitis akut", "Obstruksi usus"], a: 1, c: 1 },
+            { q: "Tanda Murphy digunakan untuk menilai kemungkinan:", o: ["Apendisitis", "Kolesistitis akut", "Gastritis"], a: 1, c: 1 },
+            { q: "Apa cabang pertama dan terkecil dari truncus coeliacus?", o: ["A. gastrica sinistra", "A. lienalis", "A. hepatica communis"], a: 0, c: 1 },
+            { q: "Cabang truncus coeliacus yang berjalan ke limpa dan juga menyuplai fundus lambung serta pankreas adalah:", o: ["A. hepatica communis", "A. lienalis (splenica)", "A. gastrica dextra"], a: 1, c: 1 },
+            { q: "Arteri yang memberikan cabang ke hati dan kandung empedu (via a. cystica) adalah:", o: ["A. lienalis", "A. hepatica communis", "A. gastrica sinistra"], a: 1, c: 1 },
+            { q: "Ruang antara bibir dan gigi disebut:", o: ["Vestibulum oris", "Cavum oris proprium", "Isthmus faucium"], a: 0, c: 2 },
+            { q: "Batas posterior cavum oris proprium adalah:", o: ["Palatum durum dan molle", "Isthmus faucium", "Gigi dan gingiva"], a: 1, c: 2 },
+            { q: "Epitel yang melapisi mukosa esofagus adalah:", o: ["Skuamosa berlapis non-keratin", "Silindris selapis dengan mikrovili", "Silindris berlapis"], a: 0, c: 2 },
+            { q: "Penyempitan pertama esofagus (upper esophageal sphincter) terdapat pada:", o: ["Setinggi vertebra C6, di belakang kartilago krikoid", "Setinggi T4–T5 di dekat aorta", "Saat menembus diafragma pada T10"], a: 0, c: 2 },
+            { q: "Penyempitan bronko-aortik esofagus terjadi karena:", o: ["Tekanan dari perut dan diafragma", "Tekanan dari bronkus kiri dan aorta", "Masuk ke dalam lambung"], a: 1, c: 2 },
+            { q: "Penyempitan ketiga esofagus, yaitu hiatus esofageus, berada pada level vertebra:", o: ["T8", "T10", "T12"], a: 1, c: 2 },
+            { q: "Duktus pankreatikus utama bergabung dengan duktus koledokus dan bermuara di:", o: ["Duodenum pars superior", "Papilla duodeni major pada duodenum pars descendens", "Papilla duodeni minor"], a: 1, c: 2 },
+            { q: "Sfingter yang mengontrol aliran empedu dan cairan pankreas ke dalam duodenum adalah:", o: ["Sfingter pylorus", "Sfingter vesika", "Sfingter Oddi"], a: 2, c: 2 },
+            { q: "Isthmus faucium sebagai batas posterior rongga mulut dibatasi oleh:", o: ["Arcus palatoglossus dan arcus palatopharyngeus", "Uvula dan tonsil palatina", "Palatum durum dan gigi"], a: 0, c: 2 },
+            { q: "Fungsi utama dari penyempitan fisiologis esofagus adalah:", o: ["Meningkatkan pengosongan lambung", "Menghambat benda asing agar tidak langsung masuk ke lambung", "Mengatur sekresi mukus"], a: 1, c: 2 },
+            { q: "Urutan aliran empedu dari hati menuju duodenum adalah:", o: ["Duktus hepatikus → cysticus → pankreatikus → ampula Vater", "Duktus hepatikus → vesika fellea → koledokus → papilla minor", "Duktus hepatikus ka & ki → hepatikus communis → + cysticus → koledokus → ampula Vater"], a: 2, c: 2 },
+            { q: "Duktus hepatikus communis terbentuk dari pertemuan:", o: ["Duktus hepatikus kanan dan kiri", "Duktus cysticus dan duktus pankreatikus", "Duktus koledokus dan duktus hepatikus"], a: 0, c: 2 },
+            { q: "Ampula hepatopancreatika (ampula Vater) merupakan tempat:", o: ["Bertemunya vena porta dan arteri hepatika", "Sekresi empedu ke dalam pankreas", "Bergabungnya duktus koledokus dan pankreatikus sebelum bermuara ke duodenum"], a: 2, c: 2 },
+            { q: "Struktur berikut yang TIDAK termasuk dalam triad porta hepatis adalah:", o: ["Duktus hepatikus", "Ligamentum teres hepatis", "Arteri hepatika propria"], a: 1, c: 2 },
+            { q: "Struktur yang terdapat dalam ligamentum hepatoduodenale adalah:", o: ["Vena cava inferior, vena porta, dan ligamentum falciforme", "Duktus koledokus, arteri hepatika propria, dan vena porta hepatis", "Aorta abdominalis, vena renalis, dan duktus pankreatikus"], a: 1, c: 2 },
+            { q: "Manuver Pringle dilakukan untuk menghentikan perdarahan hati dengan menjepit:", o: ["Duktus koledokus", "Ligamentum hepatoduodenale", "Vena porta"], a: 1, c: 2 },
+            { q: "Ligamentum hepatoduodenale merupakan bagian dari:", o: ["Omentum mayor", "Omentum minus", "Mesenterium transversum"], a: 1, c: 2 },
+            { q: "Sisa obliterasi vena umbilikalis pada masa janin yang menjadi struktur di ligamentum falciforme adalah:", o: ["Ligamentum hepatogastricum", "Ligamentum venosum", "Ligamentum teres hepatis"], a: 2, c: 2 },
+            { q: "Pada janin, vena umbilikalis berfungsi untuk:", o: ["Membawa darah teroksigenasi dari plasenta ke hati", "Menyalurkan empedu ke kandung empedu", "Mengangkut darah dari hati ke jantung"], a: 0, c: 2 },
+            { q: "Bila vena umbilikalis tetap paten pada dewasa dengan hipertensi portal, maka dapat muncul:", o: ["Varises esofagus", "Ascites", "Caput medusae"], a: 2, c: 2 },
+            { q: "Ginjal kanan biasanya terletak lebih rendah daripada ginjal kiri karena:", o: ["Ukuran ginjal kanan lebih besar", "Tekanan dari hati di atasnya", "Letak duodenum di sebelah kanan"], a: 1, c: 3 },
+            { q: "Ginjal berada di ruang:", o: ["Intraperitoneal", "Retroperitoneal", "Subperitoneal"], a: 1, c: 3 },
+            { q: "Lapisan pembungkus ginjal yang langsung menempel pada parenkim ginjal adalah:", o: ["Capsula fibrosa", "Fascia renalis", "Lemak pararenal"], a: 0, c: 3 },
+            { q: "Fascia Gerota (fascia renalis) membungkus lapisan:", o: ["Lemak pararenal", "Lemak perirenal (capsula adiposa)", "Kapsul fibrosa"], a: 1, c: 3 },
+            { q: "Nama lain dari fascia posterior dari fascia renalis adalah:", o: ["Fascia Camper", "Fascia Scarpa", "Fascia Zuckerkandl"], a: 2, c: 3 },
+            { q: "Lapisan terluar dari ginjal, di luar fascia Gerota, disebut:", o: ["Fascia transversalis", "Lemak pararenal", "Ligamentum suspensorium renis"], a: 1, c: 3 },
+            { q: "Sintopi anterior ginjal kanan TIDAK termasuk:", o: ["Hati", "Duodenum pars descendens", "Lambung"], a: 2, c: 3 },
+            { q: "Vena testikularis kanan bermuara langsung ke:", o: ["Vena renalis kanan", "Vena cava inferior", "Vena iliaka interna"], a: 1, c: 3 },
+            { q: "Vena testikularis kiri bermuara ke:", o: ["Vena cava inferior", "Vena iliaka interna", "Vena renalis sinistra"], a: 2, c: 3 },
+            { q: "Sindrom \"nutcracker\" terjadi akibat penjepitan vena renalis sinistra oleh:", o: ["Aorta dan arteri mesenterika superior", "Duodenum dan pankreas", "Ureter dan vena cava inferior"], a: 0, c: 3 },
+            { q: "Letak kandung kemih (vesica urinaria) secara anatomi adalah:", o: ["Intraperitoneal, di regio epigastrium", "Retroperitoneal, di atas ginjal", "Subperitoneal, di pelvis minor"], a: 2, c: 3 },
+            { q: "Struktur yang berhubungan langsung dengan apex kandung kemih adalah:", o: ["Vena cava inferior", "Ligamentum umbilicale medianum (sisa urachus)", "Ureter"], a: 1, c: 3 },
+            { q: "Bagian kandung kemih yang mengarah ke uretra disebut:", o: ["Corpus vesicae", "Fundus vesicae", "Collum vesicae (leher kandung kemih)"], a: 2, c: 3 },
+            { q: "Urutan bagian uretra pria dari proksimal ke distal yang benar:", o: ["Prostatica → membranacea → intramuralis → spongiosa", "Intramuralis → membranacea → spongiosa → prostatica", "Intramuralis → prostatica → membranacea → spongiosa"], a: 2, c: 3 },
+            { q: "Bagian uretra pria yang terpendek dan paling sempit, serta dikelilingi otot sfingter eksternus adalah:", o: ["Pars spongiosa", "Pars membranacea", "Pars prostatica"], a: 1, c: 3 },
+            { q: "Otot yang mengelilingi pars membranacea dan berperan dalam kontinensia urin adalah:", o: ["M. detrusor", "M. sphincter urethrae externus", "M. bulbospongiosus"], a: 1, c: 3 },
+            { q: "Innervasi dari m. sphincter urethrae externus adalah:", o: ["N. femoralis", "N. pudendus (S2–S4)", "N. genitofemoralis"], a: 1, c: 3 },
+            { q: "Uretra pria secara keseluruhan memiliki panjang rata-rata sekitar:", o: ["10 cm", "15 cm", "20 cm"], a: 2, c: 3 },
+            { q: "Pars spongiosa dari uretra pria terletak di dalam:", o: ["Corpus spongiosum penis", "Corpus cavernosum", "Vesikula seminalis"], a: 0, c: 3 },
+            { q: "Kerusakan pada pars membranacea uretra dapat menyebabkan:", o: ["Hematuria ringan", "Nyeri saat miksi", "Inkontinensia urin"], a: 2, c: 3 },
+            { q: "Proses turunnya testis ke skrotum pada masa janin disebut:", o: ["Desensus testis", "Fertilisasi", "Kriptorkismus"], a: 0, c: 4 },
+            { q: "Saluran yang dilalui testis saat turun ke skrotum adalah:", o: ["Duktus deferens", "Duktus ejakulatorius", "Kanalis inguinalis"], a: 2, c: 4 },
+            { q: "Struktur yang menuntun turunnya testis ke arah skrotum disebut:", o: ["Processus vaginalis", "Epididimis", "Gubernaculum testis"], a: 2, c: 4 },
+            { q: "Jika processus vaginalis gagal menutup sempurna, risiko yang dapat terjadi adalah:", o: ["Infertilitas langsung", "Hernia inguinalis indirek", "Hipospadia"], a: 1, c: 4 },
+            { q: "Testis yang gagal turun ke skrotum disebut:", o: ["Kriptorkismus", "Varikokel", "Orkitis"], a: 0, c: 4 },
+            { q: "Sel Leydig ditemukan di:", o: ["Dalam lumen tubulus seminiferus", "Ruang interstisial antara tubulus seminiferus", "Epitel duktus deferens"], a: 1, c: 4 },
+            { q: "Hormon utama yang disekresikan oleh sel Leydig adalah:", o: ["FSH", "Testosteron", "LH"], a: 1, c: 4 },
+            { q: "Fungsi utama testosteron antara lain:", o: ["Mengontrol refleks miksi", "Mendukung perkembangan organ kelamin sekunder pria", "Merangsang ovulasi"], a: 1, c: 4 },
+            { q: "Otot cremaster berasal dari:", o: ["Otot dartos", "Serabut m. obliquus internus abdominis", "Otot rektus abdominis"], a: 1, c: 4 },
+            { q: "Fungsi utama m. cremaster adalah:", o: ["Menyimpan sperma", "Menaikkan testis saat suhu dingin sebagai mekanisme termoregulasi", "Menghasilkan hormon testosteron"], a: 1, c: 4 },
+            { q: "Organ genitalia interna wanita seluruhnya terletak di:", o: ["Kavum abdomen", "Kavum pelvis minor (pelvis sejati)", "Regio umbilikalis"], a: 1, c: 5 },
+            { q: "Ovarium terletak di:", o: ["Regio suprapubik", "Posterior dari uterus", "Fossa ovarica pada dinding lateral pelvis"], a: 2, c: 5 },
+            { q: "Ligamen yang menghubungkan ovarium ke uterus adalah:", o: ["Ligamentum latum", "Ligamentum ovarii proprium", "Ligamentum teres uteri"], a: 1, c: 5 },
+            { q: "Tuba uterina (tuba fallopii) terdiri atas bagian berikut, KECUALI:", o: ["Infundibulum", "Ampulla", "Fimbrialis minor"], a: 2, c: 5 },
+            { q: "Bagian tuba uterina yang paling lebar dan menjadi lokasi fertilisasi tersering adalah:", o: ["Isthmus", "Pars intramuralis", "Ampulla"], a: 2, c: 5 },
+            { q: "Lokasi uterus secara normal berada:", o: ["Posterior dari rektum, miring ke belakang", "Di tengah rongga pelvis, anteversio-anteflexio", "Di atas kandung empedu"], a: 1, c: 5 },
+            { q: "Hubungan anatomi uterus secara anterior adalah:", o: ["Rektum", "Kandung kemih", "Vagina"], a: 1, c: 5 },
+            { q: "Jika fertilisasi terjadi di ampulla namun zigot gagal bermigrasi ke uterus, kondisi ini disebut:", o: ["Implantasi normal", "Kehamilan ektopik tuba", "Endometriosis"], a: 1, c: 5 },
+            { q: "Ligamen suspensorium ovarii mengandung:", o: ["Pembuluh ovarica", "Saluran serviks", "Duktus deferens"], a: 0, c: 5 },
+            { q: "Ampulla tuba uterina terhubung secara langsung ke bagian tuba berikut:", o: ["Pars spongiosa", "Infundibulum dan isthmus", "Vagina dan serviks"], a: 1, c: 5 },
+            { q: "Proses pencernaan yang bertanggung jawab untuk gerakan otot polos saluran cerna disebut:", o: ["Digesti", "Sekresi", "Motilitas"], a: 2, c: 6 },
+            { q: "Fungsi utama dari peristaltik dalam saluran cerna adalah:", o: ["Menghasilkan asam lambung", "Mendorong bolus makanan sepanjang saluran cerna", "Menyerap nutrien"], a: 1, c: 6 },
+            { q: "Proses pemecahan makanan menjadi molekul lebih kecil oleh enzim disebut:", o: ["Digesti kimiawi", "Sekresi", "Absorbsi"], a: 0, c: 6 },
+            { q: "Contoh digesti mekanik adalah:", o: ["Sekresi enzim pencernaan", "Pengunyahan dan pengadukan lambung", "Penyerapan asam amino"], a: 1, c: 6 },
+            { q: "Enzim pepsin di lambung berfungsi untuk mencerna:", o: ["Karbohidrat", "Protein", "Lemak"], a: 1, c: 6 },
+            { q: "Proses pencernaan yang terjadi di usus halus dan bertujuan menyerap nutrien disebut:", o: ["Sekresi", "Absorbsi", "Eliminasi"], a: 1, c: 6 },
+            { q: "Mayoritas penyerapan karbohidrat dan protein terjadi di:", o: ["Lambung", "Ileum", "Duodenum dan jejunum"], a: 2, c: 6 },
+            { q: "Hormon Cholecystokinin (CCK) terutama diproduksi oleh:", o: ["Sel-sel lambung", "Sel L di ileum", "Sel I di duodenum dan jejunum"], a: 2, c: 6 },
+            { q: "Salah satu fungsi penting hormon CCK adalah:", o: ["Menstimulasi produksi asam lambung", "Merangsang kontraksi kandung empedu dan sekresi enzim pankreas", "Meningkatkan motilitas kolon"], a: 1, c: 6 },
+            { q: "Efek CCK terhadap nafsu makan adalah:", o: ["Menekan rasa lapar dengan memengaruhi pusat kenyang di hipotalamus", "Meningkatkan pengosongan lambung", "Merangsang rasa haus"], a: 0, c: 6 },
+            { q: "Eritrosit yang tua akan dihancurkan terutama di:", o: ["Ginjal dan paru", "Limpa, hati, dan sumsum tulang", "Duodenum dan kolon"], a: 1, c: 7 },
+            { q: "Komponen hemoglobin yang akan diubah menjadi bilirubin adalah:", o: ["Globin", "Besi", "Heme"], a: 2, c: 7 },
+            { q: "Heme diubah menjadi biliverdin oleh enzim:", o: ["Glukuronil transferase", "Heme oksigenase", "Bilirubin reduktase"], a: 1, c: 7 },
+            { q: "Biliverdin kemudian direduksi menjadi:", o: ["Bilirubin indirek (unconjugated)", "Bilirubin direk (conjugated)", "Urobilinogen"], a: 0, c: 7 },
+            { q: "Ciri utama dari bilirubin indirek adalah:", o: ["Larut dalam air dan langsung diekskresikan", "Tidak larut dalam air dan terikat albumin dalam darah", "Disekresikan langsung ke empedu"], a: 1, c: 7 },
+            { q: "Enzim yang berperan dalam konjugasi bilirubin di hati adalah:", o: ["UDP-glukuronil transferase", "Heme oksigenase", "Peptidase"], a: 0, c: 7 },
+            { q: "Hasil konjugasi bilirubin di hati adalah:", o: ["Bilirubin indirek", "Bilirubin direk (conjugated)", "Hemin"], a: 1, c: 7 },
+            { q: "Setelah masuk ke usus, bilirubin direk akan diubah oleh bakteri menjadi:", o: ["Urobilinogen", "Globin", "Albumin"], a: 0, c: 7 },
+            { q: "Sebagian urobilinogen akan kembali ke hati melalui:", o: ["Duktus koledokus", "Siklus enterohepatik", "Arteri hepatika"], a: 1, c: 7 },
+            { q: "Bilirubin direk yang diekskresikan ke dalam feses akan memberi warna coklat karena menjadi:", o: ["Urobilin", "Stercobilin", "Hemosiderin"], a: 1, c: 7 },
+            { q: "Fungsi utama enzim dalam proses biokimia tubuh adalah:", o: ["Menyediakan energi bagi reaksi", "Mengubah substrat menjadi ATP", "Menurunkan energi aktivasi reaksi kimia"], a: 2, c: 8 },
+            { q: "Enzim bersifat spesifik artinya:", o: ["Bekerja di semua jaringan", "Hanya bekerja pada substrat tertentu", "Tidak dipengaruhi suhu atau pH"], a: 1, c: 8 },
+            { q: "Karbohidrat kompleks hanya bisa diserap tubuh setelah dipecah menjadi:", o: ["Disakarida", "Monosakarida seperti glukosa, galaktosa, dan fruktosa", "Polisakarida"], a: 1, c: 8 },
+            { q: "Monosakarida yang diserap dengan menggunakan transporter SGLT-1 adalah:", o: ["Fruktosa", "Glukosa dan galaktosa", "Maltosa"], a: 1, c: 8 },
+            { q: "Transporter yang digunakan untuk penyerapan fruktosa di usus halus adalah:", o: ["GLUT-5", "GLUT-4", "SGLT-1"], a: 0, c: 8 },
+            { q: "Vitamin berikut ini tergolong vitamin larut lemak, KECUALI:", o: ["Vitamin A", "Vitamin D", "Vitamin C"], a: 2, c: 8 },
+            { q: "Agar vitamin larut lemak dapat diserap, mereka harus:", o: ["Terbentuk menjadi misel dengan bantuan garam empedu", "Diubah menjadi asam amino", "Diangkut langsung ke vena porta"], a: 0, c: 8 },
+            { q: "Misel dalam sistem pencernaan berfungsi untuk:", o: ["Menghasilkan energi dari lemak", "Menurunkan pH lambung", "Membawa lipid dan vitamin larut lemak ke permukaan enterosit"], a: 2, c: 8 },
+            { q: "Setelah diserap, lipid dan vitamin larut lemak dibentuk menjadi:", o: ["Kilomikron", "Glikogen", "Emulsi"], a: 0, c: 8 },
+            { q: "Kilomikron yang terbentuk di enterosit akan masuk ke:", o: ["Vena porta hepatika", "Duktus limfatikus (lakteal)", "Kandung empedu"], a: 1, c: 8 },
+            { q: "Hormon yang merangsang pematangan folikel dalam ovarium selama fase folikular adalah:", o: ["FSH (Follicle Stimulating Hormone)", "LH", "Prolaktin"], a: 0, c: 9 },
+            { q: "Peningkatan tajam hormon LH menyebabkan:", o: ["Pertumbuhan endometrium", "Ovulasi", "Sekresi ASI"], a: 1, c: 9 },
+            { q: "Setelah ovulasi, sisa folikel akan berubah menjadi:", o: ["Granulosa lutein", "Oosit sekunder", "Korpus luteum"], a: 2, c: 9 },
+            { q: "Korpus luteum menghasilkan hormon utama berikut, KECUALI:", o: ["Progesteron", "Prolaktin", "Estrogen"], a: 1, c: 9 },
+            { q: "Prolaktin diproduksi oleh:", o: ["Hipotalamus", "Hipofisis anterior", "Kelenjar tiroid"], a: 1, c: 9 },
+            { q: "Fungsi utama hormon prolaktin dalam laktasi adalah:", o: ["Merangsang pelepasan ASI dari alveoli", "Menghambat ovulasi", "Merangsang pembentukan dan sekresi komponen ASI"], a: 2, c: 9 },
+            { q: "Oksitosin disintesis di:", o: ["Hipofisis posterior", "Hipotalamus dan dilepaskan oleh hipofisis posterior", "Korpus luteum"], a: 1, c: 9 },
+            { q: "Rangsangan utama pelepasan oksitosin selama menyusui adalah:", o: ["Bau ASI", "Hormon LH", "Isapan bayi (suckling reflex)"], a: 2, c: 9 },
+            { q: "Fungsi utama oksitosin dalam proses menyusui adalah:", o: ["Merangsang produksi hormon estrogen", "Menghasilkan kontraksi sel mioepitel untuk mengeluarkan ASI (let-down reflex)", "Menyimpan cadangan ASI dalam alveoli"], a: 1, c: 9 },
+            { q: "Plasenta mulai mengambil alih produksi estrogen dan progesteron dari korpus luteum pada:", o: ["Minggu ke-2 kehamilan", "Bulan ke-3 hingga ke-4 kehamilan", "Saat persalinan"], a: 1, c: 9 },
+            { q: "Hormon utama yang diproduksi oleh sel Leydig adalah:", o: ["Testosteron", "FSH", "Prolaktin"], a: 0, c: 10 },
+            { q: "Fungsi utama testosteron dalam sistem reproduksi pria adalah:", o: ["Mengatur kadar gula darah", "Mendukung perkembangan karakteristik seks sekunder pria", "Menghambat spermatogenesis"], a: 1, c: 10 },
+            { q: "Ciri-ciri seksual sekunder pria yang dipengaruhi testosteron TIDAK termasuk:", o: ["Pertumbuhan rambut wajah", "Pembesaran laring", "Ovulasi"], a: 2, c: 10 },
+            { q: "Sel Leydig terletak di:", o: ["Tubulus seminiferus", "Ruang interstisial antara tubulus seminiferus", "Kepala epididimis"], a: 1, c: 10 },
+            { q: "Hormon FSH pada pria berfungsi untuk:", o: ["Merangsang sel Sertoli untuk mendukung spermatogenesis", "Merangsang sel Leydig menghasilkan testosteron", "Mengatur motilitas sperma di epididimis"], a: 0, c: 10 },
+            { q: "Sel Sertoli menghasilkan ABP (Androgen Binding Protein) yang berfungsi untuk:", o: ["Meningkatkan produksi testosteron", "Menjaga konsentrasi lokal testosteron tetap tinggi untuk spermatogenesis", "Mengangkut sperma ke uretra"], a: 1, c: 10 },
+            { q: "Tanpa stimulasi dari FSH, proses yang terganggu adalah:", o: ["Produksi testosteron", "Pemeliharaan lingkungan tubulus seminiferus untuk spermatogenesis", "Fertilisasi di tuba fallopii"], a: 1, c: 10 },
+            { q: "Hormon LH pada pria bekerja pada:", o: ["Sel Sertoli", "Sel Leydig", "Sel epitel vesikula seminalis"], a: 1, c: 10 },
+            { q: "Kekurangan FSH pada pria dapat menyebabkan:", o: ["Hipotiroidisme", "Gangguan spermatogenesis (oligozoospermia atau azoospermia)", "Kemandulan karena tidak terbentuk uterus"], a: 1, c: 10 },
+            { q: "Kombinasi hormon yang utama dalam mendukung spermatogenesis adalah:", o: ["Testosteron dan insulin", "Estrogen dan FSH", "FSH dan testosteron"], a: 2, c: 10 },
+            { q: "Tahapan pertama dalam pembentukan urin adalah:", o: ["Sekresi tubular", "Reabsorpsi", "Filtrasi glomerulus"], a: 2, c: 11 },
+            { q: "Filtrasi glomerulus terjadi di:", o: ["Tubulus proksimal", "Glomerulus dan kapsula Bowman", "Lengkung Henle"], a: 1, c: 11 },
+            { q: "Proses di mana zat penting seperti glukosa dan air dikembalikan ke darah disebut:", o: ["Filtrasi", "Sekresi tubular", "Reabsorpsi"], a: 2, c: 11 },
+            { q: "Sistem Renin-Angiotensin-Aldosteron (RAAS) diaktifkan saat:", o: ["Tekanan darah tinggi", "Tekanan perfusi ginjal rendah", "Hiperglikemia"], a: 1, c: 11 },
+            { q: "Fungsi utama angiotensin II adalah:", o: ["Menurunkan tekanan darah", "Menyebabkan vasokonstriksi dan merangsang pelepasan aldosteron", "Menghambat sekresi renin"], a: 1, c: 11 },
+            { q: "Aldosteron bekerja di ginjal untuk:", o: ["Meningkatkan ekskresi kalium dan air", "Meningkatkan reabsorpsi natrium dan air", "Menghambat filtrasi glomerulus"], a: 1, c: 11 },
+            { q: "Hormon ADH dilepaskan sebagai respon terhadap:", o: ["Hipoglikemia", "Hipovolemia atau peningkatan osmolalitas plasma", "Hiperkalemia"], a: 1, c: 11 },
+            { q: "Fungsi utama ADH (antidiuretic hormone) adalah:", o: ["Menghambat reabsorpsi air di ginjal", "Meningkatkan permeabilitas duktus kolektivus terhadap air → urin lebih pekat", "Menurunkan tekanan darah"], a: 1, c: 11 },
+            { q: "Eritropoietin (EPO) diproduksi oleh:", o: ["Glomerulus", "Sel tubulus proksimal", "Sel interstisial ginjal (peritubular fibroblast)"], a: 2, c: 11 },
+            { q: "Fungsi utama EPO dalam tubuh adalah:", o: ["Meningkatkan reabsorpsi natrium", "Merangsang sumsum tulang untuk memproduksi eritrosit", "Meningkatkan volume urin"], a: 1, c: 11 },
+            { q: "Organ utama yang bertanggung jawab dalam pengaturan keseimbangan asam-basa adalah:", o: ["Jantung dan pankreas", "Paru-paru dan ginjal", "Hati dan usus"], a: 1, c: 12 },
+            { q: "Gas yang dikeluarkan melalui paru-paru dan berperan dalam regulasi pH darah adalah:", o: ["Karbon dioksida (CO₂)", "Oksigen (O₂)", "Nitrogen"], a: 0, c: 12 },
+            { q: "Ketika tubuh menahan CO₂ terlalu banyak, kondisi yang dapat terjadi adalah:", o: ["Asidosis respiratorik", "Alkalosis metabolik", "Asidosis metabolik"], a: 0, c: 12 },
+            { q: "Pada asidosis respiratorik, pH darah menjadi asam karena:", o: ["Kehilangan bikarbonat", "Ekskresi H⁺ oleh ginjal", "Akumulasi CO₂ dalam darah"], a: 2, c: 12 },
+            { q: "Asidosis respiratorik sering disebabkan oleh:", o: ["Hipoventilasi (napas terlalu lambat)", "Hiperventilasi", "Gangguan produksi insulin"], a: 0, c: 12 },
+            { q: "Asidosis metabolik terjadi ketika:", o: ["Paru-paru menahan CO₂", "Tubuh menghasilkan terlalu banyak asam atau kehilangan bikarbonat", "Ginjal menyimpan natrium"], a: 1, c: 12 },
+            { q: "Contoh penyebab asidosis metabolik adalah:", o: ["Penyakit paru obstruktif kronik (PPOK)", "Hiperventilasi", "Diare berat (kehilangan HCO₃⁻)"], a: 2, c: 12 },
+            { q: "Kompensasi tubuh terhadap asidosis metabolik dilakukan oleh paru-paru dengan:", o: ["Menurunkan frekuensi napas", "Meningkatkan pernapasan untuk membuang CO₂ (hiperventilasi)", "Menahan CO₂ lebih lama"], a: 1, c: 12 },
+            { q: "Ginjal membantu mengatasi asidosis dengan cara:", o: ["Menyimpan lebih banyak air", "Mengurangi ekskresi H⁺", "Meningkatkan ekskresi H⁺ dan mereabsorpsi HCO₃⁻"], a: 2, c: 12 },
+            { q: "Kondisi berikut yang TIDAK menyebabkan gangguan asam-basa adalah:", o: ["Gagal napas", "Diare kronik", "Fraktur tulang tertutup"], a: 2, c: 12 },
+            { q: "Jenis epitel yang melapisi esofagus adalah:", o: ["Epitel skuamosa berlapis non-keratin", "Epitel silindris selapis dengan vili", "Epitel silindris berlapis"], a: 0, c: 13 },
+            { q: "Fungsi utama epitel esofagus adalah:", o: ["Sekresi enzim pencernaan", "Proteksi mekanik terhadap gesekan makanan", "Penyerapan nutrisi"], a: 1, c: 13 },
+            { q: "Jenis epitel yang melapisi usus halus adalah:", o: ["Skuamosa berlapis non-keratin", "Silindris selapis dengan vili", "Silindris berlapis tanpa mikrovili"], a: 1, c: 13 },
+            { q: "Sel goblet yang terdapat di usus halus berfungsi untuk:", o: ["Menyerap asam amino", "Menghasilkan mukus untuk melindungi mukosa", "Mengubah disakarida menjadi glukosa"], a: 1, c: 13 },
+            { q: "Permukaan mukosa usus halus diperluas dengan struktur:", o: ["Papillae", "Vili intestinalis dan mikrovili", "Gastric pits"], a: 1, c: 13 },
+            { q: "Ciri khas histologi lambung (gaster) adalah adanya:", o: ["Sel parietal dan chief cell", "Sel goblet dan vili", "Sel pankreatik dan asinar"], a: 0, c: 13 },
+            { q: "Sel parietal dalam lambung berfungsi untuk:", o: ["Menghasilkan pepsinogen", "Menghasilkan HCl dan faktor intrinsik", "Menyerap vitamin C"], a: 1, c: 13 },
+            { q: "Fungsi utama faktor intrinsik yang disekresikan oleh sel parietal adalah:", o: ["Mengaktifkan lipase", "Membantu penyerapan vitamin B12 di ileum", "Menetralisasi asam"], a: 1, c: 13 },
+            { q: "Chief cell dalam lambung menghasilkan:", o: ["Pepsinogen", "HCl", "Mucus"], a: 0, c: 13 },
+            { q: "Pepsinogen yang disekresikan oleh chief cell akan aktif menjadi pepsin dalam:", o: ["Lingkungan basa usus", "Lingkungan asam lambung", "Cairan pankreas"], a: 1, c: 13 },
+            { q: "Proses implantasi blastosis normalnya terjadi pada hari:", o: ["Hari ke-4 hingga ke-5", "Hari ke-12 hingga ke-14", "Hari ke-8 hingga ke-9"], a: 2, c: 14 },
+            { q: "Blastosis merupakan hasil pembelahan dari:", o: ["Zigot", "Folikel dominan", "Morula"], a: 2, c: 14 },
+            { q: "Lokasi implantasi normal blastosis di uterus adalah:", o: ["Regio isthmus tuba uterina", "Bagian atas corpus uteri, regio posterior", "Dinding anterior serviks"], a: 1, c: 14 },
+            { q: "Hasil konsepsi yang berusia kurang dari 2 minggu disebut:", o: ["Embrio", "Zigot lanjut", "Pre-embrio"], a: 2, c: 14 },
+            { q: "Pre-embrio mencakup tahap:", o: ["Ovulasi dan menstruasi", "Zigot → morula → blastosis (hingga usia kehamilan 2 minggu)", "Pembentukan organ primer"], a: 1, c: 14 },
+            { q: "Pada proses implantasi, trofoblas berdiferensiasi menjadi:", o: ["Epiblas dan hipoblas", "Sitotrofoblas dan sinsitiotrofoblas", "Mesoderm dan endoderm"], a: 1, c: 14 },
+            { q: "Sinsitiotrofoblas berperan dalam:", o: ["Pembentukan plasenta maternal", "Menembus endometrium dan menempelkan blastosis ke dinding uterus", "Pembentukan yolk sac"], a: 1, c: 14 },
+            { q: "Jika implantasi terjadi di luar kavum uteri, kondisi ini disebut:", o: ["Abortus inkomplet", "Kehamilan ektopik", "Plasenta previa"], a: 1, c: 14 },
+            { q: "Pada fase pre-embrio, jika terjadi kerusakan, maka berlaku prinsip:", o: ["All or nothing (semua atau tidak sama sekali)", "Kompensasi jaringan total", "Terbentuk organ baru otomatis"], a: 0, c: 14 },
+            { q: "Ciri utama dari fase pre-embrio adalah:", o: ["Sudah terbentuk alat reproduksi", "Sudah terjadi gastrulasi", "Belum terbentuk organ primitif"], a: 2, c: 14 },
+            { q: "Menurut teori H.L. Blum, faktor yang paling besar memengaruhi derajat kesehatan adalah:", o: ["Genetik", "Lingkungan", "Pelayanan kesehatan"], a: 1, c: 15 },
+            { q: "Berikut merupakan 4 faktor utama penentu derajat kesehatan menurut H.L. Blum, KECUALI:", o: ["Perilaku", "Ekonomi global", "Genetik"], a: 1, c: 15 },
+            { q: "Contoh kasus yang paling sering disebabkan oleh faktor lingkungan adalah:", o: ["Diabetes melitus tipe 1", "Gizi buruk di daerah kumuh", "Hipotiroidisme"], a: 1, c: 15 },
+            { q: "Kontribusi faktor lingkungan terhadap status kesehatan populasi menurut teori Blum adalah:", o: ["± 10–20%", "± 20–30%", "± 40–50%"], a: 2, c: 15 },
+            { q: "Kasus demam berdarah (DBD) terutama terkait dengan:", o: ["Lingkungan biologis, seperti vektor nyamuk Aedes aegypti", "Perilaku merokok", "Mutasi genetik"], a: 0, c: 15 },
+            { q: "Sanitasi buruk di daerah padat penduduk terutama disebabkan oleh:", o: ["Kekurangan air minum", "Faktor lingkungan fisik dan sosial", "Kegagalan imunisasi"], a: 1, c: 15 },
+            { q: "Contoh faktor perilaku yang memengaruhi derajat kesehatan adalah:", o: ["Tersedianya air bersih", "Genetik keluarga", "Kebiasaan mencuci tangan sebelum makan"], a: 2, c: 15 },
+            { q: "Aksesibilitas dan pemerataan fasilitas kesehatan termasuk dalam faktor:", o: ["Genetik", "Lingkungan", "Pelayanan kesehatan"], a: 2, c: 15 },
+            { q: "Faktor genetik memiliki kontribusi terhadap kesehatan individu sekitar:", o: ["5–10%", "20–30%", "40–50%"], a: 0, c: 15 },
+            { q: "Mengapa teori Blum penting dalam kebijakan kesehatan masyarakat?", o: ["Fokus pada pengobatan rumah sakit", "Memberi dasar pendekatan preventif & promotif terhadap faktor yang bisa dimodifikasi", "Menekankan pentingnya terapi genetik"], a: 1, c: 15 },
+            { q: "Faktor predisposisi dalam promosi kesehatan merujuk pada:", o: ["Faktor yang menguatkan perilaku setelah dilakukan", "Faktor yang membentuk niat dan motivasi awal seseorang untuk berperilaku", "Faktor struktural dalam layanan kesehatan"], a: 1, c: 16 },
+            { q: "Contoh faktor predisposisi yang benar adalah:", o: ["Fasilitas air bersih", "Tingkat pendidikan dan pengetahuan individu", "Regulasi pemerintah"], a: 1, c: 16 },
+            { q: "Seseorang tidak mencuci tangan karena tidak tahu pentingnya kebersihan. Ini menggambarkan lemahnya:", o: ["Faktor pendorong", "Faktor predisposisi", "Faktor pendukung"], a: 1, c: 16 },
+            { q: "Faktor pendukung (enabling factor) berfungsi untuk:", o: ["Memberi motivasi sosial", "Memungkinkan seseorang melakukan perilaku sehat secara nyata", "Menyebabkan sakit"], a: 1, c: 16 },
+            { q: "Contoh faktor pendukung yang baik adalah:", o: ["Pengetahuan tentang gizi", "Dukungan dari guru", "Tersedianya sarana cuci tangan dan air bersih"], a: 2, c: 16 },
+            { q: "Faktor pendorong (reinforcing factor) berperan dalam:", o: ["Meningkatkan kemampuan ekonomi", "Menyediakan sarana kesehatan", "Menguatkan dan mempertahankan perilaku melalui umpan balik positif"], a: 2, c: 16 },
+            { q: "Pujian dari guru karena anak mencuci tangan dengan benar termasuk:", o: ["Faktor predisposisi", "Faktor pendorong (reinforcing)", "Faktor pendukung"], a: 1, c: 16 },
+            { q: "Contoh faktor pendorong lainnya selain pujian dari guru adalah:", o: ["Iklan layanan masyarakat", "Pengetahuan tentang diare", "Dukungan teman sebaya agar tidak merokok"], a: 2, c: 16 },
+            { q: "Tanpa faktor pendukung, perilaku sehat:", o: ["Tidak akan pernah bisa dilakukan", "Sulit dilaksanakan walau ada niat", "Tidak berdampak secara biologis"], a: 1, c: 16 },
+            { q: "Faktor predisposisi, pendukung, dan pendorong digunakan bersama untuk:", o: ["Meningkatkan kapasitas rumah sakit", "Menyusun diagnosis penyakit", "Merancang intervensi promosi kesehatan yang efektif"], a: 2, c: 16 },
+            { q: "Level pengetahuan yang paling dasar, yaitu mengingat atau menyebutkan fakta, disebut:", o: ["Memahami", "Tahu (Know)", "Aplikasi"], a: 1, c: 17 },
+            { q: "Contoh perilaku di level tahu (know) adalah:", o: ["Menjelaskan pentingnya gizi seimbang", "Menyebutkan 5 langkah cuci tangan yang benar", "Mempraktikkan teknik cuci tangan di sekolah"], a: 1, c: 17 },
+            { q: "Kemampuan menjelaskan kembali dengan kata-kata sendiri termasuk dalam level:", o: ["Tahu", "Memahami (Comprehension)", "Aplikasi"], a: 1, c: 17 },
+            { q: "Contoh level memahami (comprehension) adalah:", o: ["Menimbang bayi di posyandu", "Menjelaskan mengapa mencuci tangan dapat mencegah diare", "Menghafal jadwal imunisasi"], a: 1, c: 17 },
+            { q: "Level tertinggi dari ketiga tingkatan dasar dalam Taksonomi Bloom adalah:", o: ["Tahu", "Memahami", "Aplikasi"], a: 2, c: 17 },
+            { q: "Contoh dari level aplikasi (application) adalah:", o: ["Menyebutkan tanda-tanda diare", "Mempraktikkan cara cuci tangan yang benar", "Menjelaskan pentingnya vaksinasi"], a: 1, c: 17 },
+            { q: "Ibu yang menimbang bayi dan memahami hasilnya menunjukkan tingkat pengetahuan pada level:", o: ["Tahu", "Memahami", "Aplikasi"], a: 1, c: 17 },
+            { q: "Anak yang dapat menyebutkan jenis makanan sehat, tetapi belum mempraktikkan pola makan seimbang berada pada level:", o: ["Tahu", "Memahami", "Aplikasi"], a: 0, c: 17 },
+            { q: "Membaca label gizi dan dapat menafsirkan artinya merupakan contoh level:", o: ["Tahu", "Memahami", "Aplikasi"], a: 1, c: 17 },
+            { q: "Perawat yang mengajari pasien praktik cuci tangan menunjukkan proses pembelajaran pada level:", o: ["Tahu", "Memahami", "Aplikasi"], a: 2, c: 17 }
+        ];
+        Q.forEach((x, i) => x.id = i);
+
+        /* ---------- STATE ---------- */
+        const KEYS = ["A", "B", "C"];
+        let session = [], idx = 0, score = 0, streak = 0, maxStreak = 0, results = [], selectedCats = new Set(), shuffleOn = true;
+
+        const $ = id => document.getElementById(id);
+        const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]] } return a; };
+
+        /* ---------- SETUP ---------- */
+        function buildChips() {
+            const c = $("chips"); c.innerHTML = "";
+            const all = document.createElement("button");
+            all.className = "chip on"; all.dataset.cat = "all";
+            all.innerHTML = `Semua topik<span class="n">${Q.length}</span>`;
+            all.onclick = () => { selectedCats.clear(); document.querySelectorAll(".chip").forEach(x => x.classList.remove("on")); all.classList.add("on"); };
+            c.appendChild(all);
+            CATS.forEach((name, ci) => {
+                const n = Q.filter(q => q.c === ci).length;
+                const b = document.createElement("button");
+                b.className = "chip"; b.dataset.cat = ci;
+                b.innerHTML = `${name}<span class="n">${n}</span>`;
+                b.onclick = () => {
+                    b.classList.toggle("on");
+                    all.classList.remove("on");
+                    if (b.classList.contains("on")) selectedCats.add(ci); else selectedCats.delete(ci);
+                    if (selectedCats.size === 0) { selectedCats.clear(); all.classList.add("on"); }
+                };
+                c.appendChild(b);
+            });
+        }
+        $("tgShuffle").onclick = function () { this.classList.toggle("on"); shuffleOn = this.classList.contains("on"); };
+
+        function startQuiz(pool) {
+            session = shuffleOn ? shuffle(pool) : pool.slice();
+            idx = 0; score = 0; streak = 0; maxStreak = 0; results = [];
+            $("setup").classList.add("hide");
+            $("summary").classList.add("hide");
+            $("quiz").classList.remove("hide");
+            $("progwrap").classList.remove("hide");
+            $("mTot").textContent = session.length;
+            render();
+        }
+        $("startBtn").onclick = () => {
+            let pool = selectedCats.size ? Q.filter(q => selectedCats.has(q.c)) : Q.slice();
+            startQuiz(pool);
+        };
+
+        /* ---------- QUIZ RENDER ---------- */
+        function render() {
+            const q = session[idx];
+            $("qTag").textContent = CATS[q.c];
+            $("qNum").textContent = "#" + (q.id + 1);
+            $("qText").textContent = q.q;
+            $("mNum").textContent = idx + 1;
+            $("mScore").textContent = score;
+            $("mStreak").textContent = "🔥 " + streak;
+            $("progbar").style.width = (idx / session.length * 100) + "%";
+            const box = $("opts"); box.innerHTML = "";
+            q.o.forEach((txt, i) => {
+                const b = document.createElement("button");
+                b.className = "opt";
+                b.innerHTML = `<span class="k">${KEYS[i]}</span><span class="txt">${txt}</span>`;
+                b.onclick = () => pick(i);
+                box.appendChild(b);
+            });
+            $("nextBtn").classList.add("hide");
+            $("quitBtn").classList.add("hide");
+            $("hint").classList.remove("hide");
+        }
+
+        function pick(i) {
+            const q = session[idx];
+            const btns = [...$("opts").children];
+            if (btns[0].disabled) return;
+            const correct = i === q.a;
+            btns.forEach((b, bi) => {
+                b.disabled = true;
+                if (bi === q.a) { b.classList.add("correct"); b.querySelector(".mark") || b.insertAdjacentHTML("beforeend", '<span class="mark">✓</span>'); }
+                if (bi === i && !correct) { b.classList.add("wrong"); b.insertAdjacentHTML("beforeend", '<span class="mark">✕</span>'); }
+            });
+            if (correct) { score++; streak++; maxStreak = Math.max(maxStreak, streak); } else { streak = 0; }
+            results.push({ id: q.id, picked: i, correct });
+            $("mScore").textContent = score;
+            $("mStreak").textContent = "🔥 " + streak;
+            $("progbar").style.width = ((idx + 1) / session.length * 100) + "%";
+            const last = idx === session.length - 1;
+            $("nextBtn").textContent = last ? "Lihat hasil →" : "Lanjut →";
+            $("nextBtn").classList.remove("hide");
+            if (idx > 0) $("quitBtn").classList.remove("hide");
+            $("hint").classList.add("hide");
+        }
+        $("nextBtn").onclick = next;
+        function next() {
+            if (idx >= session.length - 1) { finish(); return; }
+            idx++; render();
+        }
+        $("quitBtn").onclick = finish;
+
+        /* ---------- SUMMARY ---------- */
+        function finish() {
+            $("quiz").classList.add("hide");
+            $("progwrap").classList.add("hide");
+            $("summary").classList.remove("hide");
+            const done = results.length;
+            const right = results.filter(r => r.correct).length;
+            const pct = done ? Math.round(right / done * 100) : 0;
+            $("sPct").textContent = pct;
+            $("sTot").textContent = done;
+            $("sRight").textContent = right;
+            $("sWrong").textContent = done - right;
+            let v;
+            if (pct >= 90) v = "Gilaa, hampir sempurna! Tinggal poles yang salah. 🎯";
+            else if (pct >= 75) v = "Solid. Beberapa nomor masih goyang, review yuk.";
+            else if (pct >= 50) v = "Lumayan, tapi masih banyak PR. Gaskeun ulang.";
+            else v = "Masih mentah, jangan nyerah — ulangi terus sampai nempel.";
+            if (maxStreak >= 5) v += " (streak terpanjang: " + maxStreak + " 🔥)";
+            $("sVerdict").textContent = v;
+
+            const wrong = results.filter(r => !r.correct);
+            const rev = $("review"); rev.innerHTML = "";
+            if (!wrong.length) {
+                $("revHead").textContent = "Bahas";
+                rev.innerHTML = '<div class="empty">Perfect run — nggak ada yang salah. 👑</div>';
+            } else {
+                $("revHead").textContent = "Bahas yang salah (" + wrong.length + ")";
+                wrong.forEach(r => {
+                    const q = Q[r.id];
+                    const el = document.createElement("div");
+                    el.className = "rev-item";
+                    el.innerHTML = `<div class="rq">#${q.id + 1} · ${q.q}</div>
+        <div class="ra"><span class="kk">✓ ${KEYS[q.a]}</span><span>${q.o[q.a]}</span></div>
+        <div class="rp"><span class="kk">✕ ${KEYS[r.picked]}</span><span>${q.o[r.picked]}</span></div>`;
+                    rev.appendChild(el);
+                });
+            }
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+        $("againBtn").onclick = () => startQuiz(session);
+        $("retryWrongBtn").onclick = () => {
+            const wrongIds = new Set(results.filter(r => !r.correct).map(r => r.id));
+            if (!wrongIds.size) { alt("Nggak ada yang salah buat diulang 🎉"); return; }
+            startQuiz(session.filter(q => wrongIds.has(q.id)));
+        };
+        function alt(m) { $("sVerdict").textContent = m; }
+        $("homeBtn").onclick = () => {
+            $("summary").classList.add("hide");
+            $("setup").classList.remove("hide");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+
+        /* ---------- KEYBOARD ---------- */
+        document.addEventListener("keydown", e => {
+            if ($("quiz").classList.contains("hide")) return;
+            if (["1", "2", "3"].includes(e.key)) { pick(+e.key - 1); }
+            else if (e.key === "a" || e.key === "A") { pick(0); }
+            else if (e.key === "b" || e.key === "B") { pick(1); }
+            else if (e.key === "c" || e.key === "C") { pick(2); }
+            else if (e.key === "Enter" || e.key === "ArrowRight") { if (!$("nextBtn").classList.contains("hide")) next(); }
+        });
+
+        buildChips();
+    </script>
+</body>
+
+</html>
